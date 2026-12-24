@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Twiggy Genie</title>
+<style>body{font:16px sans-serif;max-width:800px;margin:auto;padding:16px}input,select,button{font:inherit;padding:8px;margin:3px}
+#log p{white-space:pre-wrap}small{display:block;color:#777}#cart{border:1px solid #ccc;padding:8px;white-space:pre-wrap}</style>
+<h2>Twiggy Genie</h2>
+<div id="auth"><input id="email" value="demo@twiggy.test"><input id="pw" type="password" value="demo12345">
+<button onclick="go('login')">Log in</button>
+<p>New user? Fill these too, then sign up.</p>
+<select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select>
+<select id="city"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select><input id="address" placeholder="Address">
+<input id="allergens" placeholder="Allergens, comma separated"><input id="budget" type="number" value="500">
+<button onclick="go('signup')">Sign up</button></div>
+<div id="app" hidden><div id="cart">Cart is empty</div><div id="log"></div>
+<input id="msg" placeholder="Something spicy under 300" size="40" onkeydown="if(event.key=='Enter')send()"><button onclick="send()">Send</button></div>
+<script>
+let token; const $=i=>document.getElementById(i)
+const post=(u,b)=>fetch(u,{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify(b)}).then(r=>r.json())
+function add(t,tag='p'){const e=document.createElement(tag);e.textContent=t;$('log').append(e)}
+async function go(a){const r=await post('/api/'+a,{email:$('email').value,password:$('pw').value,profile:{diet:$('diet').value,city:$('city').value,
+address:$('address').value,allergens:$('allergens').value.split(',').filter(x=>x.trim()),budget:+$('budget').value}})
+if(!r.token)return alert(r.error);token=r.token;$('auth').hidden=true;$('app').hidden=false}
+async function send(){const m=$('msg').value;if(!m)return;$('msg').value='';add('You: '+m)
+const r=await post('/chat',{message:m});if(r.error)return add(r.error)
+r.trace.forEach(t=>add(t,'small'));add('Genie: '+r.reply)
+$('cart').textContent=r.cart.items.map(i=>i.qty+' x '+i.name+'  Rs '+i.price*i.qty).join('\n')+'\nTotal Rs '+r.cart.total+' '+r.cart.warnings.join()}
+</script>
