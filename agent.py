@@ -13,9 +13,9 @@ PROMPT = ("You are Genie, a food ordering assistant. Use tools; never invent dis
 CHATS, PENDING = {}, {}
 
 async def llm(messages, tools):
-    async with httpx.AsyncClient(timeout=60) as c:
+    async with httpx.AsyncClient(timeout=180) as c:
         r = await c.post(URL + "chat/completions", headers={"Authorization": f"Bearer {os.environ['LLM_API_KEY']}"},
-                         json={"model": MODEL, "messages": messages, "tools": tools})
+                         json={"model": MODEL, "messages": messages, "tools": tools, "reasoning_effort": "low"})
         r.raise_for_status()
         return r.json()["choices"][0]["message"]
 
